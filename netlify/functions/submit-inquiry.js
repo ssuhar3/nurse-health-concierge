@@ -82,6 +82,10 @@ exports.handler = async (event) => {
       health_needs: healthNeeds.join(', '),
       story: data.story || '',
       referral_source: data.referralSource || '',
+      // The channel this lead arrived through. Fixed list owned by the portal
+      // (client_inquiries_lead_source_check); referral_source above stays the
+      // family's own words.
+      lead_source: 'Website',
       timeframe: data.timeframe || '',
       status: 'New',
     });
