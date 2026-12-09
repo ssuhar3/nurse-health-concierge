@@ -1,18 +1,26 @@
-// Supabase REST API insert — uses anon key + RLS (anon can insert)
-// No SDK needed, no extra env vars needed — keeps Netlify under 4KB limit
+// Supabase REST API insert. No SDK needed.
+// Uses the private server key from SUPABASE_SECRET_KEY when it is set.
+// Until that setting exists it falls back to the public key, which only
+// works while the database still has its public insert rules.
 
 const SUPABASE_URL = 'https://rtulqglpbfeocbfskczu.supabase.co';
-// Publishable anon key — safe to include in server code
+// Public key, fallback only. Safe to include in code.
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ0dWxxZ2xwYmZlb2NiZnNrY3p1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM3NTc5NTMsImV4cCI6MjA4OTMzMzk1M30.hxsRpMc0pblgO2V_0KmXAOlj82ofY02l7qcDGASQRLI';
 
+function serverKey() {
+  const key = (process.env.SUPABASE_SECRET_KEY || '').trim();
+  return key || SUPABASE_ANON_KEY;
+}
+
 async function insertRecord(table, data) {
+  const key = serverKey();
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+        'apikey': key,
+        'Authorization': `Bearer ${key}`,
         'Prefer': 'return=minimal',
       },
       body: JSON.stringify(data),
